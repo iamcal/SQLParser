@@ -280,6 +280,45 @@
 			), $fields);
 		}
 
+		function testVectors(){
+
+			# VECTOR[(dimensions)]
+
+			$fields = $this->get_fields("bar VECTOR");
+			$this->assertEquals(array(
+				array(
+					'name' => "bar",
+					'type' => "VECTOR",
+				)
+			), $fields);
+
+			$fields = $this->get_fields("bar vector(1536) NOT NULL");
+			$this->assertEquals(array(
+				array(
+					'name' => "bar",
+					'type' => "VECTOR",
+					'length' => "1536",
+					'null' => false,
+				)
+			), $fields);
+
+			# outside of an index definition, vector is still just a name
+			$fields = $this->get_fields("vector INT(10), bar INT DEFAULT vector KEY");
+			$this->assertEquals(array(
+				array(
+					'name' => "vector",
+					'type' => "INT",
+					'length' => "10",
+				),
+				array(
+					'name' => "bar",
+					'type' => "INT",
+					'default' => "vector",
+					'more' => array("KEY"),
+				),
+			), $fields);
+		}
+
 		function testTexts(){
 
 			# TODO
