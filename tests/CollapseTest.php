@@ -12,5 +12,6 @@
 
 			$this->collapse_test('a b', array('a', 'b'));
 			$this->collapse_test('UNIQUE key', array('UNIQUE KEY'));
+			$this->collapse_test('vector key', array('vector', 'KEY'));
 		}
 	}

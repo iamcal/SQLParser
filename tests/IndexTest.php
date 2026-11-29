@@ -49,6 +49,21 @@
 
 			$tbl = $this->get_first_table("CREATE TABLE foo (bar INT, SPATIAL KEY(bar))");
 			$this->assertEquals($tbl['indexes'][0]['type'], "SPATIAL");
+
+			$tbl = $this->get_first_table("CREATE TABLE foo (bar VECTOR(3) NOT NULL, VECTOR INDEX(bar))");
+			$this->assertEquals($tbl['indexes'][0]['type'], "VECTOR");
+
+			$tbl = $this->get_first_table("CREATE TABLE foo (bar VECTOR(3) NOT NULL, vector key (bar))");
+			$this->assertEquals($tbl['indexes'][0]['type'], "VECTOR");
+
+			# as dumped by MariaDB
+			$tbl = $this->get_first_table("CREATE TABLE foo (`bar` vector(3) NOT NULL, VECTOR KEY `baz` (`bar`) `M`='6' `DISTANCE`='cosine')");
+			$this->assertEquals($tbl['indexes'][0], array(
+				'type' => "VECTOR",
+				'name' => "baz",
+				'cols' => array(array('name' => "bar")),
+				'more' => array("`M`", "=", "'6'", "`DISTANCE`", "=", "'cosine'"),
+			));
 		}
 
 		function testConstraints(){

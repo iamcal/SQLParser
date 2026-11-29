@@ -387,6 +387,17 @@ class SQLParser{
 		}
 
 
+		#
+		# VECTOR INDEX|KEY is merged here rather than in the lexer, since
+		# `vector` can be a plain identifier anywhere else
+		#
+
+		if (count($tokens) > 1 && StrToUpper($tokens[0]) == 'VECTOR' && ($tokens[1] == 'INDEX' || $tokens[1] == 'KEY')){
+			array_shift($tokens);
+			$tokens[0] = 'VECTOR '.$tokens[0];
+		}
+
+
 		switch ($tokens[0]){
 
 			#
@@ -466,6 +477,8 @@ class SQLParser{
 			# SPATIAL		[index_name] (index_col_name,...) [index_option] ...
 			# SPATIAL INDEX		[index_name] (index_col_name,...) [index_option] ...
 			# SPATIAL KEY		[index_name] (index_col_name,...) [index_option] ...
+			# VECTOR INDEX		[index_name] (index_col_name,...) [index_option] ...
+			# VECTOR KEY		[index_name] (index_col_name,...) [index_option] ...
 
 			case 'FULLTEXT':
 			case 'FULLTEXT INDEX':
@@ -473,6 +486,8 @@ class SQLParser{
 			case 'SPATIAL':
 			case 'SPATIAL INDEX':
 			case 'SPATIAL KEY':
+			case 'VECTOR INDEX':
+			case 'VECTOR KEY':
 
 				$index = array(
 					'type' => 'FULLTEXT',
@@ -481,6 +496,8 @@ class SQLParser{
 				if ($tokens[0] == 'SPATIAL'	) $index['type'] = 'SPATIAL';
 				if ($tokens[0] == 'SPATIAL INDEX') $index['type'] = 'SPATIAL';
 				if ($tokens[0] == 'SPATIAL KEY'	) $index['type'] = 'SPATIAL';
+				if ($tokens[0] == 'VECTOR INDEX') $index['type'] = 'VECTOR';
+				if ($tokens[0] == 'VECTOR KEY'	) $index['type'] = 'VECTOR';
 
 				array_shift($tokens);
 
@@ -675,8 +692,10 @@ class SQLParser{
 
 			# BIT[(length)]
 			# BINARY[(length)]
+			# VECTOR[(dimensions)]
 			case 'BIT':
 			case 'BINARY':
+			case 'VECTOR':
 
 				$this->parse_field_length($tokens, $f);
 				break;
