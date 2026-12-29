@@ -1192,7 +1192,7 @@ class SQLParser{
 			$q = $token[0];
 			for ($i=1; $i<strlen($token)-1; $i++){
 				if ($token[$i] == '\\'){
-					if ($map[$token[$i+1]]){
+					if (isset($map[$token[$i+1]])){
 						$out .= $map[$token[$i+1]];
 					}else{
 						$out .= $token[$i+1];
